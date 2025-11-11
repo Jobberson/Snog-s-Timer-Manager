@@ -1,110 +1,100 @@
-# Snog's Timer Manager
+# Snog's Timer Manager  
 
-**Snog's Timer Manager** is a lightweight, flexible, and user-friendly timer system for Unity. Designed to be intuitive and with ease-of-use in mind. It allows you to create, manage, and visualize all timers with minimal setup — whether you're working in the editor or building for runtime.
+**Snog's Timer Manager** is a lightweight, flexible, and user-friendly timer system for Unity. Designed to be intuitive and efficient, it allows you to create, manage, and visualize timers with minimal setup — whether you’re working in the editor or building for runtime.  
 
-This asset is ideal for triggering timed events, animations, puzzle logic, cooldowns, and more.
+This system is perfect for handling timed events, cooldowns, puzzle logic, animation triggers, or anything that needs reliable time control.  
 
 ---
 
-## Features
+## Features  
 
-- **Easily Create Timers:** Create timers via code or from predefined assets.
-  - **ScriptableObject Timers:** Easily create timers ahead of time with UnityEvents directly in the Inspector.
-  - **Code Timers:** Simply call `CreateTimer()` in any script.
-
-- **Runtime & Build Compatibility**  
-  Automatically loads all timer definitions from `Resources\TimerManager` at runtime — works in both editor and builds.
+- **Action-Based Callbacks**  
+  The manager now uses `System.Action` instead of `UnityEvent`, offering faster performance and cleaner code. You can still use UnityEvents in scenes through a helper component if needed.
+  
+- **Full Runtime Control**  
+  Pause, resume, stop, or remove timers individually or in bulk.  
 
 - **Editor Integration**  
-  Custom inspector shows active timers, progress bars, and lets you filter, stop, or reset timers during play mode.
+  The custom inspector displays active timers, smooth progress bars, and control buttons during play mode.  
 
-- **UnityEvent Support**  
-  Assign events visually in the Inspector — no need to write code for basic timer behaviors.
-
-- **Pause, Resume, Stop, and Remove Timers**  
-  Full control over timer lifecycle.
+- **Lightweight and Clean API**  
+  Built for clarity and performance.  
 
 ---
 
-## Table of Contents
+## Table of Contents  
 
 1. [Core Concepts](#core-concepts)  
 2. [Initial Setup Guide](#initial-setup-guide)  
-3. [Creating Timer Definitions](#creating-timer-definitions)  
-4. [Using Timers in Code](#using-timers-in-code)  
-5. [FAQ](#faq)
+3. [Using Timers in Code](#using-timers-in-code)  
+4. [FAQ](#faq)  
 
 ---
 
-## Core Concepts
+## Core Concepts  
 
-- **GameTimer**: The timer code with duration, looping, and UnityEvent callback.  
-- **TimerManager**: Singleton that manages all active timers and updates them each frame.  
-- **TimerDefinition**: A ScriptableObject that defines a pre-made timer's ID, duration, looping behavior, and UnityEvent.  
-
----
-
-## Initial Setup Guide
-
-### 1. Import the Asset
-
-Drag the `Snog's Timer Manager` folder into your Unity project.
-
-### 2. Add the TimerManager to Your Scene
-
-- Create an empty GameObject and add the `TimerManager` component.
-- It will persist across scenes automatically.
-
-### 3. You're good to go!
-
-- Create your timers via SciptableObject or in-code.
+- **GameTimer**: The runtime class representing a single timer with duration, looping, and completion callback.  
+- **TimerManager**: Singleton that creates, updates, and controls all active timers.   
 
 ---
 
-## Creating Timer Definitions
+## Initial Setup Guide  
 
-TimerDefinitions are ScriptableObjects that define reusable timers.
+### 1. Import the Asset  
+Drag the `Snog/TimerManager` folder into your Unity project.  
 
-- **ID**: Unique name for the timer.  
-- **Duration**: Time in seconds.  
-- **Looping**: Whether the timer repeats.  
-- **OnTimerComplete**: UnityEvent to trigger when the timer finishes.
+### 2. Add the TimerManager to Your Scene  
+- Create an empty GameObject and add the `TimerManager` component.  
+- It automatically persists and manages timers across scenes.  
+
+### 3. You’re Ready to Go!  
+
 
 ---
 
-## Using Timers in Code
+## Using Timers in Code  
 
-### Create a Timer Manually
+### Create a Timer Manually  
 
 ```csharp
 TimerManager.Instance.CreateTimer("MyTimer", 5f, false, () => Debug.Log("Timer done!"));
 ```
 
-### Create a Timer from a Definition
+### Pause, Resume, Stop or Remove Timers  
 
 ```csharp
-var def = Resources.Load<TimerDefinition>("TimerManager\MyTimerDefinition");
-TimerManager.Instance.CreateTimerFromDefinition(def);
+TimerManager.Instance.PauseTimer("MyTimer");
+TimerManager.Instance.ResumeTimer("MyTimer");
+TimerManager.Instance.StopTimer("MyTimer");
+TimerManager.Instance.RemoveTimer("MyTimer");
+```
+
+### Global Control  
+
+```csharp
+TimerManager.Instance.PauseAllTimers();
+TimerManager.Instance.ResumeAllTimers();
+TimerManager.Instance.StopAllTimers();
 ```
 
 ---
 
-## FAQ
+## FAQ  
 
 **Q: Will this work in builds?**  
-✅ Yes! All `TimerDefinition` assets in `TimerManager\Resources` are loaded at runtime.
+Yes! It will work on builds.
 
-**Q: Can I assign UnityEvents in play mode?**  
-✅ Yes, if the timer is created from a `TimerDefinition`.
+**Q: Are UnityEvents supported?**  
+Not directly — the system uses Actions for performance and simplicity.  
 
-**Q: Can I create timers dynamically?**  
-✅ Yes, use `CreateTimer()` in code.
+**Q: Can I add new timers at runtime?**  
+Absolutely. Just call `CreateTimer()` with any ID and duration.  
 
-**Q: Can I pause or resume all timers?**  
-✅ Use `PauseAllTimers()` and `ResumeAllTimers()`.
+**Q: Can I safely remove timers?**  
+Yes, call `RemoveTimer("TimerID")` to remove it.  
 
 ---
 
-## License
+## License  
 
 This project is licensed under the MIT License. See the LICENSE file for details.
